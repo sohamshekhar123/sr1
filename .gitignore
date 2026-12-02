@@ -1,0 +1,14 @@
+# local music: never commit songs you don't own the rights to
+songs-flac/
+*.flac
+*.m4a
+*.wav
+
+# outputs from the round-trip checks
+out/
+
+# tools and OS
+.DS_Store
+.vercel/
+.claude/
+node_modules/

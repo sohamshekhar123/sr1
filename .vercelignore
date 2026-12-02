@@ -1,0 +1,5 @@
+# your CD rips stay on this machine; the public site only needs the app
+songs-flac/
+test/
+.claude/
+.DS_Store

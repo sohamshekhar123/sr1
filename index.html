@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#c9c9c6">
+  <title>Nodal SR-1 · sand record press</title>
+  <meta name="description" content="A sand record press in your browser. Songs shake sand on a vibrating plate; every pattern is pressed into a record that plays the song back from the pictures alone. Make music, press it, share it.">
+  <link rel="canonical" href="https://sr1.sohamshekhar.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sr1.sohamshekhar.com/">
+  <meta property="og:title" content="Nodal SR-1 · sand record press">
+  <meta property="og:description" content="Press a song into sand, then play it back from the pictures alone.">
+  <meta property="og:image" content="https://sr1.sohamshekhar.com/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23eee' stroke-width='2'/%3E%3Crect x='14' y='4' width='4' height='4' fill='%23ff4d00'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="device" id="device">
+    <div class="ports dev-ports" aria-hidden="true"><span>line_in</span><span class="o">mic</span><span class="k">sync&nbsp;&nbsp;out</span><span class="g">usb</span><span>power</span><i class="pled"></i></div>
+
+    <header class="top">
+      <div class="faceplate">
+        <div class="brandbox"><h1 class="wordmark" translate="no"><b>SR-1</b><em lang="ja">ノーダル</em><span>sand record press</span></h1><a class="byline" href="https://sohamshekhar.com" target="_blank" rel="noopener">by Soham Shekhar ↗</a></div>
+        <div class="lcd" aria-live="polite">
+          <div id="now-title" class="lcd-title">No record loaded</div>
+          <div id="now-meta" class="lcd-meta">sound → sand → record → sound</div>
+        </div>
+        <nav class="actions" aria-label="Main">
+          <button class="key" id="btn-clicks" aria-pressed="true" title="Key clicks"><i class="led"></i><span class="lbl">Clicks</span></button>
+          <button class="key" id="btn-open"><span class="lbl">Load</span></button>
+          <button class="key round" id="btn-how" aria-label="How it works"><span class="lbl">?</span></button>
+        </nav>
+      </div>
+      <div class="grille" aria-hidden="true"></div>
+      <input type="file" id="file" accept="audio/*,.flac,.png,.zip" hidden>
+    </header>
+
+    <section class="screen-wrap" aria-label="Plate">
+      <div class="bezel">
+        <div class="screen" id="screen">
+          <canvas id="plate" width="760" height="760" aria-label="Sand on the vibrating plate"></canvas>
+          <canvas id="preview" hidden aria-label="Export preview"></canvas>
+          <div class="glass" aria-hidden="true"></div>
+          <div class="hud"><span id="hud-l">idle · pure tones</span><span id="hud-r"></span></div>
+          <div class="empty" id="empty"><span class="hud-tag">Drop a song or a Nodal record anywhere</span></div>
+          <div class="listen" id="listen" hidden>
+            <div class="listen-pick" id="listen-pick">
+              <div class="hud-tag">c · listen</div>
+              <h2>What should it listen to?</h2>
+              <div class="row">
+                <button class="key orange" id="listen-tab"><span class="lbl">Tab or computer audio</span></button>
+                <button class="key dark" id="listen-mic"><span class="lbl">Microphone</span></button>
+                <button class="key" id="listen-back"><span class="lbl">Cancel</span></button>
+              </div>
+              <p id="listen-pick-note">Tab audio is recorded digitally. In the share window pick a browser Tab (not a window or the screen), choose the one that is playing, and leave “Also share tab audio” on. The microphone hears the room, speakers and echo included.</p>
+            </div>
+            <div class="listen-rec" id="listen-rec" hidden>
+              <div class="hud-tag"><i class="rec-led"></i><span id="listen-state">Rec · room take</span></div>
+              <div class="listen-time num" id="listen-time">0:00.0</div>
+              <div class="vu" id="listen-vu" aria-hidden="true"></div>
+              <p id="listen-src" class="listen-src"></p>
+              <p id="listen-warn" class="listen-warn" hidden></p>
+              <div class="row">
+                <button class="key orange" id="listen-stop"><span class="lbl">Press it</span></button>
+                <button class="key" id="listen-cancel"><span class="lbl">Cancel</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="readout" id="readout" aria-hidden="true">
+        <div class="ro-tags" id="ro-tags"></div>
+        <div class="ro-big" id="ro-big"></div>
+        <div class="ro-unit"><span id="ro-unit"></span><span id="ro-sub"></span></div>
+        <div class="ro-meter" id="ro-meter"></div>
+        <div class="ro-icons"><i class="ic-rec"></i><i class="ic-play"></i><i class="ic-grid"></i><i class="ic-wave"></i></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="modes-keys" role="tablist" aria-label="Mode">
+        <button role="tab" class="mode" aria-selected="true" data-tab="home"><i class="led"></i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="4" width="7" height="7" rx="1" fill="currentColor"/><rect x="4" y="13" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="13" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Home</span></button><button role="tab" class="mode" aria-selected="false" data-tab="make"><i class="led"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9M8 18V5M12 18v-6M16 18V8M20 18v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Make</span></button><button role="tab" class="mode" aria-selected="false" data-tab="deck"><i class="led"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg><span>Deck</span></button><button role="tab" class="mode" aria-selected="false" data-tab="look"><i class="led"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-5 6-5 9 0s6 5 9 0M12 3c-5 3-5 6 0 9s5 6 0 9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Look</span></button><button role="tab" class="mode" aria-selected="false" data-tab="export" id="tab-export" disabled><i class="led"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Export</span></button>
+      </div>
+
+      <div class="pane" data-pane="home" role="tabpanel">
+        <section class="block">
+          <div class="label"><b>01</b>Start<span class="dim">or drop a file anywhere</span></div>
+          <div class="keypad" role="group" aria-label="Keys">
+            <button class="pk white" data-go="listen"><b>C</b><span>listen</span></button><button class="pk dark" data-go="demo"><b>D</b><span>demo</span></button><button class="pk orange" data-go="press"><b>A</b><span>press</span></button><button class="pk grey" data-go="play"><b>B</b><span>play</span></button>
+          </div>
+          <dl class="legend">
+            <div><dt>A</dt><dd>Press a song: FLAC, WAV, MP3, AAC</dd></div>
+            <div><dt>B</dt><dd>Play a record or song image</dd></div>
+            <div><dt>C</dt><dd>Listen to a tab or the room</dd></div>
+            <div><dt>D</dt><dd>Demo: jazz, pressed live</dd></div>
+          </dl>
+        </section>
+        <section class="block">
+          <div class="label"><b>02</b>About</div>
+          <p class="note">A song shakes sand on a square plate 21.5 times a second. Every pattern is pressed into a record, and the record plays the song back from the pictures alone: no stored audio. Make a loop in <b>Make</b>, press it and share the song image.</p>
+          <div class="links">
+            <a class="key small" href="https://github.com/sohamshekhar123/sr1" target="_blank" rel="noopener"><span class="lbl">Source on GitHub ↗</span></a>
+            <a class="key small" href="https://sohamshekhar.com" target="_blank" rel="noopener"><span class="lbl">Soham Shekhar ↗</span></a>
+            <button class="key small" data-go="how"><span class="lbl">How it works</span></button>
+          </div>
+        </section>
+      </div>
+
+      <div class="pane" data-pane="make" role="tabpanel" hidden>
+        <section class="block">
+          <div class="label"><b>01</b>Pattern<span class="dim" id="jam-meta">16 steps</span></div>
+          <div class="seq" id="seq" role="grid" aria-label="Pattern: rows are sounds, columns are steps"></div>
+          <div class="row-end">
+            <button class="key small dark" id="jam-play" aria-pressed="false"><i class="led"></i><span class="lbl">Play loop</span></button>
+            <button class="key small" id="jam-dice"><span class="lbl">Dice</span></button>
+            <button class="key small" id="jam-clear"><span class="lbl">Clear</span></button>
+          </div>
+        </section>
+        <section class="block">
+          <div class="label"><b>02</b>Sound</div>
+          <div class="knobs knobs-3" id="jam-knobs"></div>
+          <div class="keys seg small" id="jam-voice" role="radiogroup" aria-label="Voice">
+            <button class="key" data-v="plate" role="radio"><i class="led"></i><span class="lbl">Plate</span></button><button class="key" data-v="keys" role="radio"><i class="led"></i><span class="lbl">Keys</span></button><button class="key" data-v="synth" role="radio"><i class="led"></i><span class="lbl">Synth</span></button>
+          </div>
+          <div class="keys seg small" id="jam-scale" role="radiogroup" aria-label="Scale">
+            <button class="key" data-v="minor" role="radio"><i class="led"></i><span class="lbl">Minor</span></button><button class="key" data-v="dorian" role="radio"><i class="led"></i><span class="lbl">Dorian</span></button><button class="key" data-v="major" role="radio"><i class="led"></i><span class="lbl">Major</span></button>
+          </div>
+        </section>
+        <section class="block out">
+          <div class="label"><b>03</b>Press<span class="dim num" id="jam-len">—</span></div>
+          <div class="keys seg small" id="jam-bars" role="radiogroup" aria-label="Length">
+            <button class="key" data-v="4" role="radio"><i class="led"></i><span class="lbl">4 bars</span></button><button class="key" data-v="8" role="radio"><i class="led"></i><span class="lbl">8 bars</span></button><button class="key" data-v="16" role="radio"><i class="led"></i><span class="lbl">16 bars</span></button>
+          </div>
+          <div class="out-keys two">
+            <button class="big-key rec" id="jam-press"><i class="rec-dot"></i><b>Press it</b><span>Into a record</span></button>
+            <button class="big-key" id="jam-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><b>Copy link</b><span>The pattern itself</span></button>
+          </div>
+          <p class="note">The loop is rendered sample-exact and pressed like any song. Share the song image from Export (it plays anywhere Nodal runs), or the link, which carries the pattern.</p>
+        </section>
+      </div>
+
+      <div class="pane" data-pane="deck" role="tabpanel" hidden>
+        <section class="block">
+          <div class="label"><b>01</b>Record<span id="disc-meta" class="dim">—</span></div>
+          <canvas id="disc" aria-label="The record, turning"></canvas>
+        </section>
+        <section class="block picture">
+          <div class="tile-well"><canvas id="tile" width="64" height="64" aria-label="The stored picture for this instant"></canvas></div>
+          <div>
+            <div class="label"><b>02</b>Picture being read</div>
+            <div id="tile-meta" class="num big">—</div>
+            <p class="note">A 64 × 64 height map of the plate. Every sound you hear is measured from these.</p>
+          </div>
+        </section>
+        <section class="block">
+          <div class="label"><b>03</b>Loudest shapes<span class="dim">n,m · Hz</span></div>
+          <ol id="modes" class="shapes"><li class="note">Load a song to see which shapes it rings.</li></ol>
+        </section>
+        <section class="block">
+          <div class="label"><b>04</b>Fidelity<span class="dim">vs original</span></div>
+          <div id="fidelity"><p class="note">After pressing, the record is played back and measured against the original.</p></div>
+        </section>
+      </div>
+
+      <div class="pane" data-pane="look" role="tabpanel" hidden>
+        <section class="block">
+          <div class="label"><b>01</b>Plate</div>
+          <div class="carts" role="radiogroup" aria-label="Plate look" id="looks"></div>
+        </section>
+        <section class="block">
+          <div class="label"><b>02</b>Colour sand by</div>
+          <div class="keys seg" id="ctl-mode" role="radiogroup" aria-label="Colour sand by">
+            <button class="key" data-v="time" role="radio"><i class="led"></i><span class="lbl">Time</span></button><button class="key" data-v="heat" role="radio"><i class="led"></i><span class="lbl">Density</span></button><button class="key" data-v="mono" role="radio"><i class="led"></i><span class="lbl">Solid</span></button>
+          </div>
+          <div class="palettes" id="ctl-palette" role="radiogroup" aria-label="Palette"></div>
+          <label class="swatch-row"><span class="label-sm">Solid colour</span><input type="color" id="ctl-grain"></label>
+        </section>
+        <section class="block">
+          <div class="label"><b>03</b>Sand<span class="dim">drag to turn</span></div>
+          <div class="knobs" id="knobs"></div>
+          <div class="keys seg small" id="ctl-size" role="radiogroup" aria-label="Grain size">
+            <button class="key" data-v="1" role="radio"><i class="led"></i><span class="lbl">Fine grain</span></button><button class="key" data-v="2" role="radio"><i class="led"></i><span class="lbl">Coarse grain</span></button>
+          </div>
+          <div class="row-end"><button class="key small" id="btn-reset"><span class="lbl">Smooth sand</span></button><button class="key small" id="btn-defaults"><span class="lbl">Reset look</span></button></div>
+        </section>
+      </div>
+
+      <div class="pane" data-pane="export" role="tabpanel" hidden>
+        <section class="block">
+          <div class="label"><b>01</b>Format</div>
+          <div class="keys seg" id="st-format" role="radiogroup" aria-label="Format">
+            <button class="key" data-v="1:1" role="radio"><i class="led"></i><span class="lbl">1:1</span><small>Post</small></button><button class="key" data-v="4:5" role="radio"><i class="led"></i><span class="lbl">4:5</span><small>Portrait</small></button><button class="key" data-v="9:16" role="radio"><i class="led"></i><span class="lbl">9:16</span><small>Story</small></button>
+          </div>
+        </section>
+        <section class="block">
+          <div class="label"><b>02</b>Layout</div>
+          <div class="keys seg" id="st-layout" role="radiogroup" aria-label="Layout">
+            <button class="key" data-v="plate" role="radio"><i class="led"></i><span class="lbl">Plate</span></button><button class="key" data-v="record" role="radio"><i class="led"></i><span class="lbl">Record</span></button><button class="key" data-v="spec" role="radio"><i class="led"></i><span class="lbl">Spec</span></button><button class="key" data-v="grid" role="radio"><i class="led"></i><span class="lbl">Grid</span></button>
+          </div>
+          <div class="keys seg small" id="st-count" role="radiogroup" aria-label="Moments in the grid" hidden>
+            <button class="key" data-v="4" role="radio"><i class="led"></i><span class="lbl">4</span></button><button class="key" data-v="9" role="radio"><i class="led"></i><span class="lbl">9</span></button><button class="key" data-v="16" role="radio"><i class="led"></i><span class="lbl">16</span></button>
+          </div>
+        </section>
+        <section class="block">
+          <div class="label"><b>03</b>Clip<span class="dim num" id="clip-len">—</span></div>
+          <div class="clip">
+            <div class="clip-time"><span class="label-sm">In</span><b class="num" id="clip-in">0:00</b></div>
+            <div class="clip-time"><span class="label-sm">Out</span><b class="num" id="clip-out">0:00</b></div>
+            <button class="key small" id="clip-set-in" title="Set in to the playhead (I)"><span class="lbl">Set in</span></button>
+            <button class="key small" id="clip-set-out" title="Set out to the playhead (O)"><span class="lbl">Set out</span></button>
+          </div>
+          <div class="keys seg small" id="clip-len-keys" aria-label="Clip length">
+            <button class="key" data-v="10"><span class="lbl">10 s</span></button><button class="key" data-v="15"><span class="lbl">15 s</span></button><button class="key" data-v="30"><span class="lbl">30 s</span></button><button class="key" data-v="60"><span class="lbl">60 s</span></button><button class="key" data-v="0"><span class="lbl">Full</span></button>
+          </div>
+          <p class="note">Drag the orange handles on the timeline, or play to a spot and press Set in / Set out. Pictures use the playhead.</p>
+        </section>
+        <section class="block">
+          <div class="label"><b>04</b>Text &amp; paper</div>
+          <div class="fields">
+            <label class="field"><span class="label-sm">Title</span><input type="text" id="st-title" autocomplete="off" spellcheck="false"></label>
+            <label class="field"><span class="label-sm">Artist</span><input type="text" id="st-artist" autocomplete="off" spellcheck="false"></label>
+          </div>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="st-show-title" checked><i></i>Title</label>
+            <label class="toggle"><input type="checkbox" id="st-show-meta" checked><i></i>Details</label>
+            <label class="toggle"><input type="checkbox" id="st-show-wave" checked><i></i>Waveform</label>
+          </div>
+          <div class="keys seg small" id="st-bg" role="radiogroup" aria-label="Paper">
+            <button class="key" data-v="plate" role="radio"><i class="led"></i><span class="lbl">Plate</span></button><button class="key" data-v="dark" role="radio"><i class="led"></i><span class="lbl">Black</span></button><button class="key" data-v="light" role="radio"><i class="led"></i><span class="lbl">White</span></button>
+          </div>
+        </section>
+        <section class="block out">
+          <div class="label"><b>05</b>Export</div>
+          <div class="out-keys">
+            <button class="big-key" id="st-save"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><b>Picture</b><span>PNG · playhead</span></button>
+            <button class="big-key rec" id="st-video"><i class="rec-dot"></i><b>Video</b><span id="st-video-sub">MP4 · clip</span></button>
+            <button class="big-key song" id="st-song"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5v2M20.5 12h-2" stroke="currentColor" stroke-width="1.6"/></svg><b>Song image</b><span>Playable PNG</span></button>
+          </div>
+          <div class="keys seg small" id="st-song-range" role="radiogroup" aria-label="What the song image holds">
+            <button class="key" data-v="full" role="radio"><i class="led"></i><span class="lbl">Song image: whole song</span></button><button class="key" data-v="clip" role="radio"><i class="led"></i><span class="lbl">Just the clip</span></button>
+          </div>
+          <p class="note" id="st-note">The song image is a poster with the record hidden in its finest bits. Drop the file back in and it plays, bit for bit. Screenshots and Instagram copies lose the record.</p>
+          <details class="more">
+            <summary>More files</summary>
+            <div class="files">
+              <button class="file" data-file="master"><b>Grey master</b><span>16-bit PNG</span></button>
+              <button class="file" data-file="lofi"><b>Lo-fi</b><span>8-bit PNG</span></button>
+              <button class="file" data-file="frames"><b>Frames</b><span>ZIP</span></button>
+              <button class="file" data-file="wav"><b>Audio</b><span>WAV from record</span></button>
+            </div>
+          </details>
+        </section>
+      </div>
+    </aside>
+
+    <footer class="transport">
+      <button id="btn-play" class="play" disabled aria-label="Play"></button>
+      <div class="keys src" id="source" role="radiogroup" aria-label="What you hear">
+        <button class="key" data-src="original" role="radio"><i class="led"></i><span class="lbl">Original</span></button>
+        <button class="key" data-src="record" role="radio"><i class="led"></i><span class="lbl">Record</span></button>
+        <button class="key" data-src="lofi" role="radio"><i class="led"></i><span class="lbl">Lo-fi</span></button>
+      </div>
+      <div class="tl-well"><canvas id="timeline" aria-label="Timeline: click to seek, drag the orange handles to set the clip"></canvas></div>
+      <div class="clock-well"><canvas id="clock" class="clock" width="300" height="70" aria-label="Time"></canvas></div>
+    </footer>
+
+    <footer class="silk">
+      <a class="plaque" href="https://sohamshekhar.com" target="_blank" rel="noopener"><span class="plaque-k">Made by</span><b>Soham Shekhar</b><span class="plaque-u">sohamshekhar.com ↗</span></a>
+      <a class="plaque dark" href="https://github.com/sohamshekhar123/sr1" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span class="plaque-k">Open source</span><b>Star it on GitHub</b><span class="plaque-u">MIT ↗</span></a>
+      <span class="credit">nodal sound works · sr-1 · rev 1.2<br>demo: “Sidewalk Shade” Kevin MacLeod (incompetech.com) · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></span>
+    </footer>
+  </div>
+
+  <dialog id="how">
+    <h2>How the SR-1 works</h2>
+    <ol>
+      <li><b>Plate.</b> A square plate rings in shapes (modes) numbered (n, m). Higher n² + m² means a higher pitch, as on a real thin plate.</li>
+      <li><b>Engrave.</b> The song is sliced 21.5 times a second. Each slice's spectrum sets how hard every shape rings; the plate's height at that instant is saved as a 64 × 64 picture.</li>
+      <li><b>Press.</b> The pictures are laid in rings from the rim inward, like grooves. Treble is boosted before and cut after (RIAA-style), which keeps hiss down.</li>
+      <li><b>Play.</b> Each picture is measured against the plate's shapes. They're orthogonal, so each amplitude comes out on its own, and the sound is rebuilt from those numbers. No stored audio, no lookup, no pattern recognition.</li>
+      <li><b>Listen.</b> A shared tab (or the whole computer's sound) is recorded digitally; the microphone is recorded raw, with echo cancelling, noise suppression and auto-gain off. The plate shows it live through the same shapes, and the take is pressed like any file.</li>
+      <li><b>Make.</b> A 16-step loop of drums, bass and eight scale notes, synthesized in the browser. Pressing renders it sample-exact and engraves it; the share link carries the pattern itself.</li>
+      <li><b>Song image.</b> A 16-bit PNG: the top 8 bits of every colour are the poster you see, the bottom 8 bits of red and green are the record. Only the original file plays; screenshots and re-compressed copies don't.</li>
+    </ol>
+    <p class="note">Mono. The single frequency at exactly 22.05 kHz isn't stored. Fidelity is measured on every song, not assumed. Everything runs in your browser; nothing is uploaded.</p>
+    <p class="note">Open source (MIT): <a href="https://github.com/sohamshekhar123/sr1" target="_blank" rel="noopener">github.com/sohamshekhar123/sr1</a> · Made by <a href="https://sohamshekhar.com" target="_blank" rel="noopener">Soham Shekhar</a>. Demo music: “Sidewalk Shade” by Kevin MacLeod (incompetech.com), licensed under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, excerpt.</p>
+    <button class="key" id="how-close"><span class="lbl">Close</span></button>
+  </dialog>
+
+  <div class="busy" id="busy" hidden><div class="busy-card" role="status" aria-live="polite"><div class="busy-top"><i class="busy-disc" aria-hidden="true"></i><div class="label-sm">Working</div></div><div id="busy-stage" class="busy-stage">…</div><div class="meter-dots" id="busy-bar" aria-hidden="true"></div><button class="key small" id="busy-cancel" hidden><span class="lbl">Cancel</span></button></div></div>
+  <div class="drop" id="drop" hidden><div><span class="label-sm">Release to load</span><b>Song, record or song image</b></div></div>
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
