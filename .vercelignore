@@ -3,3 +3,5 @@ songs-flac/
 test/
 .claude/
 .DS_Store
+.env*
+.vercel/
